@@ -1,0 +1,41 @@
+const { chromium, expect } = require('@playwright/test');
+(async () => {
+ const browser = await chromium.launch({channel:'msedge',headless:true});
+ const page = await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+ const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:3001/contact',{waitUntil:'networkidle',timeout:120000});
+ const trigger=page.getByRole('button',{name:'Contact & enquire'});
+ await trigger.click();
+ const dialog=page.getByRole('dialog');
+ await expect(dialog).toBeVisible();
+ await expect(dialog.getByRole('combobox',{name:'Country code'})).toHaveText('Ghana (+233)');
+ await expect(dialog.locator('a[href="https://wa.me/233559105150"]')).toBeVisible();
+ await expect(dialog.locator('a[href="tel:+233543926090"]')).toBeVisible();
+ await page.screenshot({path:'docs/contact-modal-desktop.png'});
+ await page.keyboard.press('Escape');
+ await expect(dialog).not.toBeVisible();
+ await expect(trigger).toBeFocused();
+ await trigger.click();
+ await dialog.getByLabel('Full name',{exact:true}).fill('Test Visitor');
+ await dialog.getByLabel('Email address',{exact:true}).fill('visitor@example.com');
+ await dialog.getByLabel('Phone number (optional)',{exact:true}).fill('0559105150');
+ await dialog.getByLabel('Tell us what you need',{exact:true}).fill('I would like to enquire about your services.');
+ let payload;
+ await page.route('**/api/platform',async route=>{
+  if(route.request().method()==='POST') {payload=route.request().postDataJSON(); await route.fulfill({json:{entry:{id:'test-reference'}}});}
+  else await route.continue();
+ });
+ await dialog.getByRole('button',{name:'Send request',exact:true}).click();
+ await expect(dialog.getByText('Request received.')).toBeVisible();
+ if(!JSON.stringify(payload).includes('+233559105150')) throw new Error('Ghana normalization failed: '+JSON.stringify(payload));
+ await page.keyboard.press('Escape');
+ await page.setViewportSize({width:390,height:844});
+ await trigger.click();
+ await expect(dialog.getByRole('combobox',{name:'Country code'})).toHaveText('Ghana (+233)');
+ await page.screenshot({path:'docs/contact-modal-mobile.png'});
+ const overflow=await dialog.evaluate(el=>el.scrollWidth>el.clientWidth);
+ if(overflow) throw new Error('Modal horizontal overflow');
+ if(errors.length) throw new Error(errors.join('\n'));
+ console.log('PASS: desktop/mobile modal, Ghana default, contact links, Escape/focus return, normalized submission and success state. Submission mocked; no enquiry sent.');
+ await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

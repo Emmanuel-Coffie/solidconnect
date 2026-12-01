@@ -12,7 +12,13 @@ import {
   MenuItem,
   Alert,
   IconButton,
+  Dialog,
+  DialogContent,
+  DialogTitle,
 } from "@mui/material";
+import Close from "@mui/icons-material/Close";
+import WhatsApp from "@mui/icons-material/WhatsApp";
+import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import Link from "next/link";
@@ -37,12 +43,15 @@ export function RequestForm({
   listingId,
   subject = "",
   onSuccess,
+  countryPhone = false,
 }: {
   kind?: string;
   listingId?: string;
   subject?: string;
   onSuccess?: () => void;
+  countryPhone?: boolean;
 }) {
+  const [dialCode, setDialCode] = useState("+233");
   const { user } = useAuth();
   const [error, setError] =
     useState("");
@@ -169,6 +178,17 @@ export function RequestForm({
           setError("");
 
           try {
+            const rawPhone = values.phone?.trim();
+            let phone = rawPhone;
+            if (countryPhone && rawPhone) {
+              const compact = rawPhone.replace(/[\s().-]/g, "");
+              phone = compact.startsWith("+")
+                ? compact
+                : `${dialCode}${compact.replace(/^0+/, "")}`;
+              if (!/^\+[1-9]\d{6,14}$/.test(phone)) {
+                throw new Error("Enter a valid phone number with 7–15 digits, including the country code.");
+              }
+            }
             const result = await api<{
               entry: {
                 id: string;
@@ -179,6 +199,7 @@ export function RequestForm({
                 : "contact",
               {
                 ...values,
+                phone,
                 details,
               },
             );
@@ -216,10 +237,21 @@ export function RequestForm({
           }
         />
 
-        <TextField
-          label="Phone number (optional)"
-          {...register("phone")}
-        />
+        {countryPhone ? (
+          <div className="contact-phone full">
+            <TextField select label="Country code" value={dialCode} onChange={(event) => setDialCode(event.target.value)}>
+              {[
+                ["Ghana", "+233"], ["Nigeria", "+234"], ["Côte d’Ivoire", "+225"],
+                ["Togo", "+228"], ["Burkina Faso", "+226"], ["South Africa", "+27"],
+                ["Kenya", "+254"], ["United Kingdom", "+44"], ["US / Canada", "+1"],
+                ["Germany", "+49"], ["France", "+33"], ["UAE", "+971"],
+                ["India", "+91"], ["China", "+86"],
+              ].map(([country, code]) => <MenuItem key={code} value={code}>{country} ({code})</MenuItem>)}
+            </TextField>
+            <TextField label="Phone number (optional)" type="tel" autoComplete="tel-national" placeholder="55 910 5150" {...register("phone")}
+              helperText="Or enter a full international number starting with +." />
+          </div>
+        ) : <TextField label="Phone number (optional)" type="tel" {...register("phone")} />}
 
         <TextField
           label="Subject"
@@ -327,6 +359,7 @@ export function RequestForm({
 }
 
 export function Contact() {
+  const [contactOpen, setContactOpen] = useState(false);
   return (
     <>
       <ExperienceHero
@@ -359,6 +392,15 @@ export function Contact() {
               mind, we’re ready to
               start a conversation.
             </p>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 24 }}>
+              <Button component="a" href="https://wa.me/233559105150" variant="contained" color="secondary">
+                WhatsApp: +233 55 910 5150
+              </Button>
+              <Button component="a" href="tel:+233543926090" variant="outlined">
+                Call: +233 54 392 6090
+              </Button>
+            </div>
 
             <div className="contact-photo">
               <Image
@@ -442,24 +484,38 @@ export function Contact() {
                 relevant provider.
               </p>
 
-              <p className="small-caption">
-                Contact details and
-                office location are
-                awaiting company
-                confirmation. Use
-                this form to record
-                an enquiry in the
-                demo.
-              </p>
             </div>
           </div>
 
           <div className="panel">
             <h2>Get in touch</h2>
-            <RequestForm />
+            <p>Have a question or a project in mind? Tell us a little about it and let’s find your next step.</p>
+            <Button variant="contained" color="secondary" onClick={() => setContactOpen(true)} sx={{ mt: 3 }}>
+              Contact & enquire
+            </Button>
           </div>
         </div>
       </div>
+      <Dialog open={contactOpen} onClose={() => setContactOpen(false)} maxWidth="md" fullWidth aria-labelledby="contact-dialog-title" slotProps={{ paper: { className: "contact-dialog" } }}>
+        <DialogTitle id="contact-dialog-title" className="contact-dialog-title">
+          Let’s start a conversation.
+          <IconButton aria-label="Close contact form" onClick={() => setContactOpen(false)}><Close /></IconButton>
+        </DialogTitle>
+        <DialogContent className="contact-dialog-content">
+          <aside className="contact-dialog-aside">
+            <h3>A connection starts here.</h3>
+            <p>Ask a question, share an idea, or tell us what you need. Choose the way that works for you.</p>
+            <a href="https://wa.me/233559105150"><WhatsApp /><span>Chat on WhatsApp<strong>+233 55 910 5150</strong></span></a>
+            <a href="tel:+233543926090"><PhoneOutlined /><span>Give us a call<strong>+233 54 392 6090</strong></span></a>
+            <p className="contact-dialog-note">Rooted in Ghana.<br />Connected to the world.</p>
+          </aside>
+          <section className="contact-dialog-form" aria-label="Send an enquiry">
+            <h3>Send an enquiry</h3>
+            <p>Share the details below. We’ll keep your request together with a reference number.</p>
+            <RequestForm countryPhone />
+          </section>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

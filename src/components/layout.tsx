@@ -287,6 +287,8 @@ export function Footer() {
             links: [
               ["About us", "/about"],
               ["Contact", "/contact"],
+              ["WhatsApp: +233 55 910 5150", "https://wa.me/233559105150"],
+              ["Call: +233 54 392 6090", "tel:+233543926090"],
               ["Plans & pricing", "/pricing"],
             ],
           },
