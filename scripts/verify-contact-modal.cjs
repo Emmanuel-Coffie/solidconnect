@@ -10,7 +10,7 @@ const { chromium, expect } = require('@playwright/test');
  await expect(dialog).toBeVisible();
  await expect(dialog.getByRole('combobox',{name:'Country code'})).toHaveText('Ghana (+233)');
  await expect(dialog.locator('a[href="https://wa.me/233559105150"]')).toBeVisible();
- await expect(dialog.locator('a[href="tel:+233543926090"]')).toBeVisible();
+ await expect(dialog.locator('a[href="tel:+233559105150"]')).toBeVisible();
  await page.screenshot({path:'docs/contact-modal-desktop.png'});
  await page.keyboard.press('Escape');
  await expect(dialog).not.toBeVisible();

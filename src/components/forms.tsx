@@ -397,8 +397,8 @@ export function Contact() {
               <Button component="a" href="https://wa.me/233559105150" variant="contained" color="secondary">
                 WhatsApp: +233 55 910 5150
               </Button>
-              <Button component="a" href="tel:+233543926090" variant="outlined">
-                Call: +233 54 392 6090
+              <Button component="a" href="tel:+233559105150" variant="outlined">
+                Call: +233 55 910 5150
               </Button>
             </div>
 
@@ -506,7 +506,7 @@ export function Contact() {
             <h3>A connection starts here.</h3>
             <p>Ask a question, share an idea, or tell us what you need. Choose the way that works for you.</p>
             <a href="https://wa.me/233559105150"><WhatsApp /><span>Chat on WhatsApp<strong>+233 55 910 5150</strong></span></a>
-            <a href="tel:+233543926090"><PhoneOutlined /><span>Give us a call<strong>+233 54 392 6090</strong></span></a>
+            <a href="tel:+233559105150"><PhoneOutlined /><span>Give us a call<strong>+233 55 910 5150</strong></span></a>
             <p className="contact-dialog-note">Rooted in Ghana.<br />Connected to the world.</p>
           </aside>
           <section className="contact-dialog-form" aria-label="Send an enquiry">
